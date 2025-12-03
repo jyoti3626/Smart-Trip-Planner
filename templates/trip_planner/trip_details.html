@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Trip Header -->
+    <div class="glass-card-content p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="text-dark-glass mb-1">
+                    <i class="fas fa-route me-2 text-primary"></i>
+                    {{ trip.origin }} to {{ trip.destination }}
+                </h1>
+                <p class="text-dark-glass-light mb-0">
+                    <i class="fas fa-calendar me-1"></i>
+                    {{ trip.start_date }} to {{ trip.end_date }} • 
+                    <i class="fas fa-users me-1"></i>
+                    {{ trip.travelers }} traveler(s)
+                </p>
+            </div>
+            <div class="btn-group">
+                <a href="{% url 'trip_overview' %}" class="btn btn-primary">
+                    <i class="fas fa-compass me-1"></i>Continue Planning
+                </a>
+                <a href="{% url 'my_trips' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Trips
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Trip Information -->
+        <div class="col-md-4 mb-4">
+            <div class="glass-card-content p-4 h-100">
+                <h4 class="text-dark-glass mb-4">
+                    <i class="fas fa-info-circle text-info me-2"></i>Trip Information
+                </h4>
+                
+                <div class="mb-4">
+                    <h6 class="text-dark-glass mb-2">Travel Details</h6>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-map-marker-alt text-danger me-3"></i>
+                        <div>
+                            <small class="text-muted">From</small>
+                            <p class="text-dark-glass mb-0">{{ trip.origin }}</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-flag-checkered text-success me-3"></i>
+                        <div>
+                            <small class="text-muted">To</small>
+                            <p class="text-dark-glass mb-0">{{ trip.destination }}</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-route text-primary me-3"></i>
+                        <div>
+                            <small class="text-muted">Distance</small>
+                            <p class="text-dark-glass mb-0">{{ distance.distance }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="text-dark-glass mb-2">Dates & Duration</h6>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-play-circle text-success me-3"></i>
+                        <div>
+                            <small class="text-muted">Start Date</small>
+                            <p class="text-dark-glass mb-0">{{ trip.start_date }}</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="fas fa-stop-circle text-danger me-3"></i>
+                        <div>
+                            <small class="text-muted">End Date</small>
+                            <p class="text-dark-glass mb-0">{{ trip.end_date }}</p>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-clock text-warning me-3"></i>
+                        <div>
+                            <small class="text-muted">Duration</small>
+                            <p class="text-dark-glass mb-0">{{ distance.duration }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h6 class="text-dark-glass mb-2">Travel Group</h6>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-user-friends text-info me-3"></i>
+                        <div>
+                            <small class="text-muted">Number of Travelers</small>
+                            <p class="text-dark-glass mb-0">{{ trip.travelers }} person(s)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weather Information -->
+        <div class="col-md-4 mb-4">
+            <div class="glass-card-content p-4 h-100">
+                <h4 class="text-dark-glass mb-4">
+                    <i class="fas fa-cloud-sun text-warning me-2"></i>Weather in {{ trip.destination }}
+                </h4>
+                
+                {% if weather %}
+                <div class="text-center">
+                    <div class="weather-icon mb-3">
+                        {% if weather.condition|lower == 'sunny' or weather.condition|lower == 'clear' %}
+                            <i class="fas fa-sun fa-3x text-warning"></i>
+                        {% elif weather.condition|lower == 'cloudy' or weather.condition|lower == 'partly cloudy' %}
+                            <i class="fas fa-cloud fa-3x text-secondary"></i>
+                        {% elif weather.condition|lower == 'rainy' or 'rain' in weather.condition|lower %}
+                            <i class="fas fa-cloud-rain fa-3x text-primary"></i>
+                        {% else %}
+                            <i class="fas fa-cloud fa-3x text-secondary"></i>
+                        {% endif %}
+                    </div>
+                    
+                    <h2 class="text-dark-glass display-4 fw-bold">{{ weather.temperature }}°C</h2>
+                    <p class="text-dark-glass-light fs-5 mb-4">{{ weather.condition }}</p>
+                    
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded">
+                                <small class="text-muted d-block">Humidity</small>
+                                <span class="text-dark-glass fw-bold">{{ weather.humidity }}%</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded">
+                                <small class="text-muted d-block">Wind Speed</small>
+                                <span class="text-dark-glass fw-bold">{{ weather.wind_speed }} km/h</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-3"></i>
+                    <p class="text-dark-glass-light">Weather data not available</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-md-4 mb-4">
+            <div class="glass-card-content p-4 h-100">
+                <h4 class="text-dark-glass mb-4">
+                    <i class="fas fa-rocket text-success me-2"></i>Quick Actions
+                </h4>
+                
+                <div class="d-grid gap-3">
+                    <a href="{% url 'find_hotels' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-hotel me-2"></i>Find Hotels
+                    </a>
+                    <a href="{% url 'find_restaurants' %}" class="btn btn-success btn-lg">
+                        <i class="fas fa-utensils me-2"></i>Find Restaurants
+                    </a>
+                    <a href="{% url 'find_transport' %}" class="btn btn-info btn-lg">
+                        <i class="fas fa-plane me-2"></i>Find Transport
+                    </a>
+                    <a href="{% url 'explore_city' %}" class="btn btn-warning btn-lg">
+                        <i class="fas fa-map-marked-alt me-2"></i>Explore City
+                    </a>
+                </div>
+
+                <!-- Saved Items Summary -->
+                <div class="mt-4 pt-4 border-top">
+                    <h6 class="text-dark-glass mb-3">Your Saved Items</h6>
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="p-2">
+                                <i class="fas fa-hotel fa-2x text-primary mb-2"></i>
+                                <p class="text-dark-glass mb-0 fw-bold">{{ saved_hotels.count }}</p>
+                                <small class="text-muted">Hotels</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2">
+                                <i class="fas fa-utensils fa-2x text-success mb-2"></i>
+                                <p class="text-dark-glass mb-0 fw-bold">{{ saved_restaurants.count }}</p>
+                                <small class="text-muted">Restaurants</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trip Management -->
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card-content p-4">
+                <h4 class="text-dark-glass mb-4">
+                    <i class="fas fa-cog text-secondary me-2"></i>Trip Management
+                </h4>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'trip_overview' %}" class="btn btn-primary">
+                        <i class="fas fa-compass me-1"></i>Continue Planning This Trip
+                    </a>
+                    <a href="{% url 'plan_trip' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-copy me-1"></i>Duplicate This Trip
+                    </a>
+                    <a href="{% url 'my_trips' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to All Trips
+                    </a>
+                    <a href="{% url 'delete_trip' trip.id %}" class="btn btn-outline-danger ms-auto" 
+                       onclick="return confirm('Are you sure you want to delete this trip? This action cannot be undone.')">
+                        <i class="fas fa-trash me-1"></i>Delete Trip
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.weather-icon {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bg-light {
+    background: rgba(248, 249, 250, 0.8) !important;
+    backdrop-filter: blur(10px);
+}
+
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

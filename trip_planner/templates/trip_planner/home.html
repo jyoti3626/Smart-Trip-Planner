@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 mb-4">Discover Incredible India</h1>
+        <p class="lead mb-4">Plan your perfect trip across beautiful Indian destinations</p>
+        <a href="{% url 'plan_trip' %}" class="btn btn-light btn-lg">Start Planning</a>
+    </div>
+</section>
+
+<!-- Featured Indian Cities -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Explore Beautiful India</h2>
+        <div class="row">
+            {% for city in indian_cities %}
+            <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                <div class="card city-card h-100">
+                    <div class="card-img-wrapper" style="height: 200px; overflow: hidden;">
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center text-white" style="height: 100%;">
+                            <i class="fas fa-city fa-3x"></i>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ city.name }}</h5>
+                        <p class="card-text">{{ city.description|truncatewords:15 }}</p>
+                        <div class="mb-2">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar-alt"></i> Best time: {{ city.best_time_to_visit }}
+                            </small>
+                        </div>
+                        <div class="attractions">
+                            {% for attraction in city.get_attractions_list|slice:":2" %}
+                            <span class="badge bg-primary mb-1">{{ attraction }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <small class="text-muted">
+                            <i class="fas fa-map-marker-alt"></i> {{ city.country }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- International Destinations -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">International Destinations</h2>
+        <div class="row">
+            {% for city in other_cities %}
+            <div class="col-md-3 mb-4">
+                <div class="card city-card h-100">
+                    <div class="card-img-wrapper" style="height: 200px; overflow: hidden;">
+                        <div class="card-img-top bg-info d-flex align-items-center justify-content-center text-white" style="height: 100%;">
+                            <i class="fas fa-globe-asia fa-3x"></i>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ city.name }}</h5>
+                        <p class="card-text">{{ city.description|truncatewords:15 }}</p>
+                    </div>
+                    <div class="card-footer">
+                        <small class="text-muted">
+                            <i class="fas fa-map-marker-alt"></i> {{ city.country }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-primary text-white">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-4 mb-4">
+                <i class="fas fa-hotel fa-3x mb-3"></i>
+                <h4>Hotels & Stays</h4>
+                <p>Find the perfect accommodation for your budget</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <i class="fas fa-utensils fa-3x mb-3"></i>
+                <h4>Local Cuisine</h4>
+                <p>Discover authentic Indian restaurants and street food</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <i class="fas fa-map-marked-alt fa-3x mb-3"></i>
+                <h4>Travel Guide</h4>
+                <p>Get local insights and travel tips</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.hero-section {
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('/static/images/india-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 120px 0;
+}
+.city-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+.city-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+.attractions .badge {
+    font-size: 0.7em;
+    margin-right: 2px;
+}
+</style>
+{% endblock %}

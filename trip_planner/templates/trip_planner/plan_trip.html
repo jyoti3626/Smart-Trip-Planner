@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Plan Your Trip</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="origin" class="form-label">From</label>
+                                <input type="text" class="form-control" id="origin" name="origin" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="destination" class="form-label">To</label>
+                                <input type="text" class="form-control" id="destination" name="destination" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="start_date" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="start_date" name="start_date" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="end_date" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="end_date" name="end_date" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="travelers" class="form-label">Number of Travelers</label>
+                            <input type="number" class="form-control" id="travelers" name="travelers" value="1" min="1">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Plan My Trip</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

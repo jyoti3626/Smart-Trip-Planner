@@ -1,0 +1,398 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card-content p-4">
+                <!-- Header with Real Data Indicator -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="text-dark-glass mb-1">
+                            <i class="fas fa-hotel text-primary me-2"></i>Hotels in {{ trip_data.destination }}
+                        </h2>
+                        <p class="text-dark-glass-light mb-0">
+                            Showing hotels for your trip from {{ trip_data.origin }} to {{ trip_data.destination }}
+                        </p>
+                    </div>
+                    {% if is_real_data %}
+                    <span class="badge bg-success fs-6">
+                        <i class="fas fa-wifi me-1"></i>Live Data
+                    </span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark fs-6">
+                        <i class="fas fa-database me-1"></i>Sample Data
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Trip Information -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="glass-card-content p-3 text-center">
+                            <small class="text-muted d-block">Check-in</small>
+                            <strong class="text-dark-glass">{{ trip_data.start_date }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="glass-card-content p-3 text-center">
+                            <small class="text-muted d-block">Check-out</small>
+                            <strong class="text-dark-glass">{{ trip_data.end_date }}</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="glass-card-content p-3 text-center">
+                            <small class="text-muted d-block">Travelers</small>
+                            <strong class="text-dark-glass">{{ trip_data.travelers }} person(s)</strong>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="glass-card-content p-3 text-center">
+                            <small class="text-muted d-block">Duration</small>
+                            <strong class="text-dark-glass">
+                                {% with start=trip_data.start_date end=trip_data.end_date %}
+                                    {{ start }} to {{ end }}
+                                {% endwith %}
+                            </strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hotels Grid -->
+                <div class="row">
+                    {% if hotels %}
+                        {% for hotel in hotels %}
+                        <div class="col-lg-6 mb-4">
+                            <div class="card h-100 border-0 shadow-sm hotel-card">
+                                <div class="card-body">
+                                    <!-- Hotel Header -->
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <h5 class="card-title text-dark-glass mb-0">{{ hotel.name }}</h5>
+                                        {% if hotel.rating %}
+                                        <div class="text-end">
+                                            <span class="badge bg-warning text-dark mb-1">
+                                                <i class="fas fa-star"></i> {{ hotel.rating|floatformat:1 }}
+                                            </span>
+                                            {% if hotel.total_ratings %}
+                                            <br>
+                                            <small class="text-muted">({{ hotel.total_ratings }} reviews)</small>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Address -->
+                                    <p class="card-text text-muted mb-3">
+                                        <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                                        {{ hotel.address }}
+                                    </p>
+
+                                    <!-- Amenities -->
+                                    {% if hotel.amenities %}
+                                    <div class="mb-3">
+                                        <h6 class="text-dark-glass mb-2">
+                                            <i class="fas fa-concierge-bell text-primary me-2"></i>Amenities
+                                        </h6>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% for amenity in hotel.amenities|slice:":6" %}
+                                            <span class="badge bg-light text-dark border">{{ amenity }}</span>
+                                            {% endfor %}
+                                            {% if hotel.amenities|length > 6 %}
+                                            <span class="badge bg-secondary">+{{ hotel.amenities|length|add:"-6" }} more</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+
+                                    <!-- Hotel Type & Price Level -->
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        {% if hotel.types %}
+                                        <div>
+                                            <small class="text-muted">Type:</small>
+                                            <span class="badge bg-info text-dark ms-1">
+                                                {{ hotel.types.0|title }}
+                                            </span>
+                                        </div>
+                                        {% endif %}
+                                        
+                                        {% if hotel.price_level %}
+                                        <div>
+                                            <small class="text-muted">Price Level:</small>
+                                            <span class="ms-1">
+                                                {% with stars=hotel.price_level %}
+                                                    {% for i in "12345" %}
+                                                        {% if forloop.counter <= stars %}
+                                                        <i class="fas fa-rupee-sign text-success"></i>
+                                                        {% else %}
+                                                        <i class="fas fa-rupee-sign text-muted"></i>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                {% endwith %}
+                                            </span>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <!-- Footer with Price and Actions -->
+                                <div class="card-footer bg-transparent border-0 pt-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="h4 text-primary fw-bold">₹{{ hotel.price }}</span>
+                                            <small class="text-muted">/night</small>
+                                            <br>
+                                            <small class="text-success">
+                                                <i class="fas fa-check-circle me-1"></i>Free cancellation
+                                            </small>
+                                        </div>
+                                        <div class="btn-group">
+                                            <button class="btn btn-primary save-hotel" 
+                                                    data-hotel-id="{{ hotel.id }}"
+                                                    data-name="{{ hotel.name }}"
+                                                    data-address="{{ hotel.address }}"
+                                                    data-price="{{ hotel.price }}"
+                                                    data-rating="{{ hotel.rating }}">
+                                                <i class="fas fa-save me-1"></i>Save
+                                            </button>
+                                            <button class="btn btn-outline-primary view-details" 
+                                                    data-hotel-id="{{ hotel.id }}">
+                                                <i class="fas fa-info-circle me-1"></i>Details
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <!-- No Hotels Found -->
+                        <div class="col-12 text-center py-5">
+                            <div class="mb-4">
+                                <i class="fas fa-hotel fa-4x text-muted mb-3"></i>
+                                <h3 class="text-dark-glass">No Hotels Found</h3>
+                                <p class="text-dark-glass-light">
+                                    Sorry, we couldn't find any hotels in {{ trip_data.destination }}.
+                                </p>
+                            </div>
+                            <a href="{% url 'plan_trip' %}" class="btn btn-primary">
+                                <i class="fas fa-edit me-2"></i>Modify Your Trip
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Loading More Indicator -->
+                {% if hotels|length >= 10 %}
+                <div class="text-center mt-4">
+                    <button class="btn btn-outline-primary" id="loadMoreHotels">
+                        <i class="fas fa-sync-alt me-2"></i>Load More Hotels
+                    </button>
+                </div>
+                {% endif %}
+
+                <!-- API Status Information -->
+                <div class="mt-4 pt-4 border-top">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-dark-glass mb-3">
+                                <i class="fas fa-info-circle text-info me-2"></i>About Hotel Data
+                            </h6>
+                            <p class="text-dark-glass-light small mb-0">
+                                {% if is_real_data %}
+                                Hotel information is fetched in real-time from reliable sources. 
+                                Prices are estimates based on current market rates.
+                                {% else %}
+                                Currently showing sample hotel data. 
+                                Connect real API keys to see live hotel information.
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-dark-glass mb-3">
+                                <i class="fas fa-tags text-success me-2"></i>Price Guide
+                            </h6>
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <small class="text-muted d-block">Budget</small>
+                                    <span class="text-dark-glass fw-bold">₹500 - ₹1500</span>
+                                </div>
+                                <div class="col-4">
+                                    <small class="text-muted d-block">Mid-range</small>
+                                    <span class="text-dark-glass fw-bold">₹1500 - ₹5000</span>
+                                </div>
+                                <div class="col-4">
+                                    <small class="text-muted d-block">Luxury</small>
+                                    <span class="text-dark-glass fw-bold">₹5000+</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Save hotel functionality
+    document.querySelectorAll('.save-hotel').forEach(button => {
+        button.addEventListener('click', function() {
+            const hotelData = {
+                hotel_id: this.dataset.hotelId,
+                name: this.dataset.name,
+                address: this.dataset.address,
+                price: this.dataset.price,
+                rating: this.dataset.rating
+            };
+            
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...';
+            this.disabled = true;
+            
+            fetch('/accommodations/save-hotel/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: new URLSearchParams(hotelData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Show success state
+                    this.innerHTML = '<i class="fas fa-check me-1"></i>Saved';
+                    this.classList.remove('btn-primary');
+                    this.classList.add('btn-success');
+                    
+                    // Show success message
+                    showAlert('success', data.message);
+                } else {
+                    // Show error state
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                    showAlert('error', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                this.innerHTML = originalText;
+                this.disabled = false;
+                showAlert('error', 'Error saving hotel. Please try again.');
+            });
+        });
+    });
+
+    // View details functionality
+    document.querySelectorAll('.view-details').forEach(button => {
+        button.addEventListener('click', function() {
+            const hotelId = this.dataset.hotelId;
+            // For now, just show an alert. You can implement modal or redirect later.
+            alert('Hotel details feature coming soon! Hotel ID: ' + hotelId);
+        });
+    });
+
+    // Load more hotels functionality
+    const loadMoreBtn = document.getElementById('loadMoreHotels');
+    if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', function() {
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Loading...';
+            this.disabled = true;
+            
+            // Simulate loading more hotels
+            setTimeout(() => {
+                alert('Load more functionality would fetch additional hotels from the API.');
+                this.innerHTML = '<i class="fas fa-sync-alt me-2"></i>Load More Hotels';
+                this.disabled = false;
+            }, 1000);
+        });
+    }
+
+    // Hotel card animations
+    const hotelCards = document.querySelectorAll('.hotel-card');
+    hotelCards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+
+    // Alert function
+    function showAlert(type, message) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.querySelector('.container').insertBefore(alertDiv, document.querySelector('.container').firstChild);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (alertDiv.parentElement) {
+                alertDiv.remove();
+            }
+        }, 5000);
+    }
+});
+</script>
+
+<style>
+.hotel-card {
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+.hotel-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.badge {
+    font-weight: 500;
+}
+
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.glass-card-content {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .btn-group {
+        flex-direction: column;
+        width: 100%;
+    }
+    
+    .btn-group .btn {
+        border-radius: 0.375rem;
+        margin-bottom: 5px;
+    }
+    
+    .hotel-card {
+        margin: 10px;
+    }
+}
+</style>
+{% endblock %}

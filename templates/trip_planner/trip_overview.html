@@ -1,0 +1,413 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Trip Summary -->
+    <div class="glass-card-content p-4 mb-4">
+        <div class="text-center mb-4">
+            <h2 class="text-dark-glass fw-bold">Trip Overview</h2>
+            <p class="text-dark-glass-light">{{ trip_data.origin }} to {{ trip_data.destination }}</p>
+        </div>
+        
+        <div class="row text-center">
+            <div class="col-md-3 mb-3">
+                <div class="glass-card-content p-3 rounded">
+                    <i class="fas fa-calendar-day fa-2x text-primary mb-2"></i>
+                    <h5 class="text-dark-glass">Start Date</h5>
+                    <p class="text-dark-glass-light mb-0">{{ trip_data.start_date }}</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="glass-card-content p-3 rounded">
+                    <i class="fas fa-calendar-check fa-2x text-primary mb-2"></i>
+                    <h5 class="text-dark-glass">End Date</h5>
+                    <p class="text-dark-glass-light mb-0">{{ trip_data.end_date }}</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="glass-card-content p-3 rounded">
+                    <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                    <h5 class="text-dark-glass">Travelers</h5>
+                    <p class="text-dark-glass-light mb-0">{{ trip_data.travelers }} person(s)</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="glass-card-content p-3 rounded">
+                    <i class="fas fa-route fa-2x text-primary mb-2"></i>
+                    <h5 class="text-dark-glass">Distance</h5>
+                    <p class="text-dark-glass-light mb-0">{{ distance.distance }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Weather Widget -->
+        <div class="col-md-4 mb-4">
+            <div class="glass-card-content p-4 rounded">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="text-dark-glass mb-0">
+                        <i class="fas fa-cloud-sun text-warning"></i> Live Weather
+                    </h4>
+                    <span class="badge bg-success">Live Data</span>
+                </div>
+                
+                {% if weather %}
+                <div class="text-center">
+                    <!-- Weather Icon -->
+                    <div class="weather-icon mb-3">
+                        {% if weather.icon %}
+                            <img src="https:{{ weather.icon }}" alt="{{ weather.condition }}" style="width: 64px; height: 64px;">
+                        {% else %}
+                            {% if weather.condition %}
+                                {% if "sunny" in weather.condition|lower or "clear" in weather.condition|lower %}
+                                    <i class="fas fa-sun fa-3x text-warning"></i>
+                                {% elif "cloudy" in weather.condition|lower or "overcast" in weather.condition|lower or "partly" in weather.condition|lower %}
+                                    <i class="fas fa-cloud fa-3x text-secondary"></i>
+                                {% elif "rain" in weather.condition|lower %}
+                                    <i class="fas fa-cloud-rain fa-3x text-primary"></i>
+                                {% elif "storm" in weather.condition|lower or "thunder" in weather.condition|lower %}
+                                    <i class="fas fa-bolt fa-3x text-warning"></i>
+                                {% elif "snow" in weather.condition|lower %}
+                                    <i class="fas fa-snowflake fa-3x text-info"></i>
+                                {% else %}
+                                    <i class="fas fa-cloud fa-3x text-secondary"></i>
+                                {% endif %}
+                            {% else %}
+                                <i class="fas fa-cloud fa-3x text-secondary"></i>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Temperature and Condition -->
+                    <h2 class="text-dark-glass display-4 fw-bold">
+                        {% if weather.temperature != 'N/A' %}
+                            {{ weather.temperature }}°C
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </h2>
+                    <p class="text-dark-glass-light fs-5 mb-3">{{ weather.condition }}</p>
+                    
+                    <!-- Weather Details -->
+                    <div class="row text-center">
+                        <div class="col-6 mb-2">
+                            <small class="text-dark-glass-light d-block">Humidity</small>
+                            <span class="text-dark-glass fw-bold">
+                                {% if weather.humidity != 'N/A' %}
+                                    {{ weather.humidity }}%
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <small class="text-dark-glass-light d-block">Wind Speed</small>
+                            <span class="text-dark-glass fw-bold">
+                                {% if weather.wind_speed != 'N/A' %}
+                                    {{ weather.wind_speed }} km/h
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <small class="text-dark-glass-light d-block">Feels Like</small>
+                            <span class="text-dark-glass fw-bold">
+                                {% if weather.feels_like != 'N/A' %}
+                                    {{ weather.feels_like }}°C
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <small class="text-dark-glass-light d-block">Visibility</small>
+                            <span class="text-dark-glass fw-bold">
+                                {% if weather.visibility != 'N/A' %}
+                                    {{ weather.visibility }} km
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Last Updated -->
+                    <div class="mt-3 pt-3 border-top">
+                        <small class="text-muted">
+                            <i class="fas fa-sync-alt me-1"></i>
+                            Updated: {{ weather.last_updated }}
+                        </small>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-3"></i>
+                    <p class="text-dark-glass-light">Weather data not available</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-md-8 mb-4">
+            <div class="glass-card-content p-4 rounded">
+                <h4 class="text-dark-glass mb-4 text-center">
+                    <i class="fas fa-compass text-primary"></i> Plan Your Journey
+                </h4>
+                <div class="row text-center">
+                    <div class="col-md-3 col-6 mb-3">
+                        <a href="{% url 'find_hotels' %}" class="btn btn-primary btn-lg w-100 h-100 py-3">
+                            <i class="fas fa-hotel fa-2x mb-2"></i><br>
+                            <span class="fw-bold">Hotels</span>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <a href="{% url 'find_restaurants' %}" class="btn btn-success btn-lg w-100 h-100 py-3">
+                            <i class="fas fa-utensils fa-2x mb-2"></i><br>
+                            <span class="fw-bold">Restaurants</span>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <a href="{% url 'find_transport' %}" class="btn btn-info btn-lg w-100 h-100 py-3">
+                            <i class="fas fa-plane fa-2x mb-2"></i><br>
+                            <span class="fw-bold">Transport</span>
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <a href="{% url 'explore_city' %}" class="btn btn-warning btn-lg w-100 h-100 py-3">
+                            <i class="fas fa-map-marked-alt fa-2x mb-2"></i><br>
+                            <span class="fw-bold">Explore</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- News Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card-content p-4 rounded">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="text-dark-glass mb-0">
+                        <i class="fas fa-newspaper text-danger"></i> Important News & Alerts - {{ trip_data.destination }}
+                    </h4>
+                    <span class="badge bg-danger">Live Updates</span>
+                </div>
+                <div class="row">
+                    {% if news %}
+                        {% for article in news %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100 border-0 shadow-sm news-card">
+                                {% if article.image_url %}
+                                <img src="{{ article.image_url }}" class="card-img-top" alt="{{ article.title }}" style="height: 150px; object-fit: cover;">
+                                {% endif %}
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <span class="badge bg-warning text-dark">{{ article.source }}</span>
+                                        <small class="text-muted">
+                                            {% if article.published_at %}
+                                                {{ article.published_at|slice:":10" }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    <h6 class="card-title text-dark-glass">{{ article.title }}</h6>
+                                    <p class="card-text text-dark-glass-light small">
+                                        {% if article.description %}
+                                            {{ article.description|truncatewords:20 }}
+                                        {% else %}
+                                            No description available.
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="card-footer bg-transparent border-0 pt-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            {% if article.published_at %}
+                                                {{ article.published_at|slice:"11:16" }} UTC
+                                            {% endif %}
+                                        </small>
+                                        {% if article.url and article.url != '#' %}
+                                        <a href="{{ article.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                            Read Full Story
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12 text-center py-4">
+                            <i class="fas fa-newspaper fa-2x text-muted mb-3"></i>
+                            <p class="text-dark-glass-light">No recent news available for {{ trip_data.destination }}</p>
+                            <p class="text-muted small">Check back later for updates</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- News Categories Info -->
+                <div class="mt-4 pt-3 border-top">
+                    <h6 class="text-dark-glass mb-2">News Categories Monitored:</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-danger">War & Conflict</span>
+                        <span class="badge bg-warning text-dark">Strikes & Protests</span>
+                        <span class="badge bg-dark">Executions</span>
+                        <span class="badge bg-info">Emergencies</span>
+                        <span class="badge bg-secondary">Government</span>
+                        <span class="badge bg-success">Economy</span>
+                        <span class="badge bg-primary">Security</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Trip Information -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="glass-card-content p-4 rounded">
+                <h4 class="text-dark-glass mb-4">
+                    <i class="fas fa-info-circle text-info"></i> Travel Information
+                </h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-route text-primary fa-lg me-3"></i>
+                            <div>
+                                <h6 class="text-dark-glass mb-1">Route</h6>
+                                <p class="text-dark-glass-light mb-0">{{ distance.route }}</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-clock text-warning fa-lg me-3"></i>
+                            <div>
+                                <h6 class="text-dark-glass mb-1">Travel Duration</h6>
+                                <p class="text-dark-glass-light mb-0">{{ distance.duration }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-calendar-alt text-success fa-lg me-3"></i>
+                            <div>
+                                <h6 class="text-dark-glass mb-1">Trip Duration</h6>
+                                <p class="text-dark-glass-light mb-0">
+                                    {{ trip_data.start_date }} to {{ trip_data.end_date }}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <i class="fas fa-user-friends text-info fa-lg me-3"></i>
+                            <div>
+                                <h6 class="text-dark-glass mb-1">Group Size</h6>
+                                <p class="text-dark-glass-light mb-0">{{ trip_data.travelers }} traveler(s)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+/* Custom styles for trip overview */
+.glass-card-content {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.weather-icon {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn {
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Ensure all text is visible */
+.text-dark-glass {
+    color: #2c3e50 !important;
+    font-weight: 600;
+}
+
+.text-dark-glass-light {
+    color: #5a6c7d !important;
+}
+
+/* Badge styles */
+.badge {
+    font-size: 0.75em;
+    font-weight: 500;
+}
+
+/* News card styles */
+.news-card {
+    transition: transform 0.3s ease;
+}
+
+.news-card:hover {
+    transform: translateY(-5px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .display-4 {
+        font-size: 2rem;
+    }
+    
+    .btn-lg {
+        padding: 0.75rem 1rem;
+    }
+    
+    .glass-card-content {
+        margin: 10px;
+        padding: 20px !important;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add any interactive functionality here
+    console.log('Trip overview page loaded');
+    
+    // Add smooth animations to cards
+    const cards = document.querySelectorAll('.glass-card-content, .card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

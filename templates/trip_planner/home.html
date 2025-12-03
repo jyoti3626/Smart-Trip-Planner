@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="glass-container p-5 mb-5">
+                    <h1 class="display-4 mb-4 text-glass fw-bold">Discover Incredible India</h1>
+                    <p class="lead mb-4 text-glass-light fs-5">
+                        From the snow-capped Himalayas to sunny beaches, from ancient temples to modern cities - 
+                        experience the vibrant diversity of Indian culture and landscapes.
+                    </p>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'plan_trip' %}" class="btn glass-btn btn-lg px-5 py-3 fw-bold">
+                            <i class="fas fa-map-marked-alt me-2"></i>Start Your Journey
+                        </a>
+                    {% else %}
+                        <a href="{% url 'register' %}" class="btn glass-btn btn-lg px-5 py-3 fw-bold">
+                            <i class="fas fa-user-plus me-2"></i>Begin Adventure
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Indian Cities -->
+<section class="py-5">
+    <div class="container">
+        <div class="glass-container p-4 mb-5">
+            <h2 class="text-center mb-4 text-glass fw-bold">Explore Beautiful India</h2>
+            <p class="text-center text-glass-light mb-5">Discover the rich cultural heritage and breathtaking landscapes of India's most famous destinations</p>
+            
+            <div class="row">
+                {% for city in indian_cities %}
+                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                    <div class="glass-card h-100 p-4 text-center">
+                        <div class="city-icon mb-3" style="height: 80px;">
+                            <i class="fas fa-city fa-3x text-glass"></i>
+                        </div>
+                        <h5 class="text-glass fw-bold">{{ city.name }}</h5>
+                        <p class="text-glass-light small">{{ city.description|truncatewords:12 }}</p>
+                        <div class="mb-3">
+                            <small class="text-glass-light">
+                                <i class="fas fa-calendar-alt me-1"></i> {{ city.best_time_to_visit }}
+                            </small>
+                        </div>
+                        <div class="attractions">
+                            {% for attraction in city.get_attractions_list|slice:":2" %}
+                            <span class="badge glass-btn mb-1 small">{{ attraction }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="glass-container p-5">
+            <div class="row text-center">
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card p-4 h-100">
+                        <i class="fas fa-hotel fa-3x mb-3 text-glass"></i>
+                        <h4 class="text-glass">Hotels & Stays</h4>
+                        <p class="text-glass-light">Find the perfect accommodation from luxury resorts to budget stays</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card p-4 h-100">
+                        <i class="fas fa-utensils fa-3x mb-3 text-glass"></i>
+                        <h4 class="text-glass">Local Cuisine</h4>
+                        <p class="text-glass-light">Discover authentic Indian restaurants and delicious street food</p>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card p-4 h-100">
+                        <i class="fas fa-map-marked-alt fa-3x mb-3 text-glass"></i>
+                        <h4 class="text-glass">Travel Guide</h4>
+                        <p class="text-glass-light">Get local insights and expert travel tips for your journey</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<style>
+/* Additional styles for homepage */
+.city-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.badge.glass-btn {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.781);
+    font-weight: normal;
+    padding: 4px 8px;
+    margin: 2px;
+}
+
+/* Smooth animations */
+.glass-card, .glass-container, .glass-btn {
+    transition: all 0.3s ease;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    .glass-container {
+        margin: 10px;
+        padding: 20px !important;
+    }
+    
+    .display-4 {
+        font-size: 2rem;
+    }
+}
+</style>
+{% endblock %}

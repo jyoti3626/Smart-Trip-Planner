@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card-content p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="text-dark-glass mb-0">
+                        <i class="fas fa-suitcase me-2"></i>My Trips
+                    </h2>
+                    <a href="{% url 'plan_trip' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Plan New Trip
+                    </a>
+                </div>
+                
+                {% if trips %}
+                    <div class="row">
+                        {% for trip in trips %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0">
+                                        <i class="fas fa-route me-2"></i>
+                                        {{ trip.origin }} to {{ trip.destination }}
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <small class="text-muted">DATES</small>
+                                        <p class="mb-1 text-dark-glass">
+                                            <i class="fas fa-calendar-day me-2 text-primary"></i>
+                                            {{ trip.start_date }} to {{ trip.end_date }}
+                                        </p>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <small class="text-muted">TRAVELERS</small>
+                                        <p class="mb-1 text-dark-glass">
+                                            <i class="fas fa-users me-2 text-success"></i>
+                                            {{ trip.travelers }} person(s)
+                                        </p>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <small class="text-muted">CREATED</small>
+                                        <p class="mb-0 text-dark-glass">
+                                            <i class="fas fa-clock me-2 text-info"></i>
+                                            {{ trip.created_at|date:"M d, Y" }}
+                                        </p>
+                                    </div>
+                                    
+                                    {% with days_until=trip.start_date|timeuntil %}
+                                    <div class="alert alert-info py-2 mt-3">
+                                        <small class="d-block mb-1">
+                                            <i class="fas fa-hourglass-half me-1"></i>
+                                            <strong>Starts in:</strong>
+                                        </small>
+                                        <span class="fw-bold">{{ days_until }}</span>
+                                    </div>
+                                    {% endwith %}
+                                </div>
+                                <div class="card-footer bg-transparent border-0 pt-0">
+                                    <div class="d-grid gap-2">
+                                        <a href="{% url 'trip_details' trip.id %}" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i>View Details
+                                        </a>
+                                        <div class="btn-group w-100">
+                                            <a href="{% url 'trip_details' trip.id %}" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-edit me-1"></i>Manage
+                                            </a>
+                                            <a href="{% url 'delete_trip' trip.id %}" class="btn btn-outline-danger btn-sm" 
+                                               onclick="return confirm('Are you sure you want to delete this trip? This action cannot be undone.')">
+                                                <i class="fas fa-trash me-1"></i>Delete
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <div class="mb-4">
+                            <i class="fas fa-suitcase fa-4x text-muted mb-3"></i>
+                            <h3 class="text-dark-glass">No Trips Planned Yet</h3>
+                            <p class="text-dark-glass-light">Start planning your first adventure across incredible India!</p>
+                        </div>
+                        <a href="{% url 'plan_trip' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-map-marked-alt me-2"></i>Plan Your First Trip
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.btn-group .btn {
+    border-radius: 0;
+}
+
+.btn-group .btn:first-child {
+    border-top-left-radius: 0.375rem;
+    border-bottom-left-radius: 0.375rem;
+}
+
+.btn-group .btn:last-child {
+    border-top-right-radius: 0.375rem;
+    border-bottom-right-radius: 0.375rem;
+}
+
+.alert-info {
+    background: rgba(13, 202, 240, 0.1);
+    border: 1px solid rgba(13, 202, 240, 0.2);
+    color: #055160;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add confirmation for delete buttons
+    const deleteButtons = document.querySelectorAll('a[href*="delete-trip"]');
+    deleteButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            if (!confirm('Are you sure you want to delete this trip? This action cannot be undone.')) {
+                e.preventDefault();
+            }
+        });
+    });
+    
+    // Add animation to cards
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

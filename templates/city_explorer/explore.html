@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Add this at the top of the card -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="text-dark-glass mb-0">
+        <i class="fas fa-map-marked-alt"></i> Explore {{ city.name }}
+    </h4>
+    {% if is_real_data %}
+    <span class="badge bg-success">
+        <i class="fas fa-wifi me-1"></i>Live Attractions
+    </span>
+    {% else %}
+    <span class="badge bg-warning text-dark">
+        <i class="fas fa-database me-1"></i>Sample Data
+    </span>
+    {% endif %}
+</div>
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">
+                        <i class="fas fa-map-marked-alt"></i> Explore {{ city.name }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- City Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <h5>About {{ city.name }}</h5>
+                            <p>{{ city.description }}</p>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Best Time to Visit:</strong> {{ city.best_time_to_visit }}</p>
+                                    <p><strong>Language:</strong> {{ city.language }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Currency:</strong> {{ city.currency }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attractions -->
+                    <h5 class="mt-4">Top Attractions</h5>
+                    <div class="row">
+                        {% for attraction in attractions %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6>{{ attraction.name }}</h6>
+                                    <span class="badge bg-info">{{ attraction.type }}</span>
+                                    <p class="mt-2 small">{{ attraction.description }}</p>
+                                    <p class="mb-1 small"><strong>Entry Fee:</strong> {{ attraction.entry_fee }}</p>
+                                    <p class="mb-1 small"><strong>Best Time:</strong> {{ attraction.best_time }}</p>
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fas fa-star"></i> {{ attraction.rating }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Local Tips -->
+                    <h5 class="mt-4">Local Tips</h5>
+                    <div class="card">
+                        <div class="card-body">
+                            <ul class="mb-0">
+                                {% for tip in local_tips %}
+                                <li>{{ tip }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

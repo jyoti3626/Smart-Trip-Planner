@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="glass-container p-4">
+                <div class="text-center mb-4">
+                    <h2 class="text-glass fw-bold"><i class="fas fa-plane me-2"></i>Plan Your Trip</h2>
+                    <p class="text-glass-light">Start your Indian adventure by planning your perfect journey</p>
+                </div>
+                
+                <form method="POST" id="tripForm" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="origin" class="form-label text-glass">From <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control glass-form" id="origin" name="origin" 
+                                   placeholder="Enter origin city" required value="{{ request.POST.origin|default:'' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="destination" class="form-label text-glass">To <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control glass-form" id="destination" name="destination" 
+                                   placeholder="Enter destination city" required value="{{ request.POST.destination|default:'' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="start_date" class="form-label text-glass">Start Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control glass-form" id="start_date" name="start_date" 
+                                   required value="{{ request.POST.start_date|default:'' }}">
+                            <div class="form-text text-glass-light">Select today or a future date</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="end_date" class="form-label text-glass">End Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control glass-form" id="end_date" name="end_date" 
+                                   required value="{{ request.POST.end_date|default:'' }}">
+                            <div class="form-text text-glass-light">Must be after start date</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="travelers" class="form-label text-glass">Number of Travelers</label>
+                        <input type="number" class="form-control glass-form" id="travelers" name="travelers" 
+                               value="{{ request.POST.travelers|default:'1' }}" min="1" max="10">
+                        <div class="form-text text-glass-light">Between 1 and 10 travelers</div>
+                    </div>
+                    
+                    <button type="submit" class="btn glass-btn btn-lg w-100 py-3 fw-bold">
+                        <i class="fas fa-plane me-2"></i> Plan My Trip
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Keep your existing JavaScript validation code -->
+<!-- It will work perfectly with the new glass design -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Get today's date in YYYY-MM-DD format
+    const today = new Date().toISOString().split('T')[0];
+    
+    // Set min attribute for start date to today
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+    
+    startDateInput.setAttribute('min', today);
+    
+    // Function to validate dates
+    function validateDates() {
+        const startDate = startDateInput.value;
+        const endDate = endDateInput.value;
+        let isValid = true;
+        
+        // Reset previous error states
+        startDateInput.classList.remove('is-invalid');
+        endDateInput.classList.remove('is-invalid');
+        
+        // Validate start date
+        if (startDate && startDate < today) {
+            startDateInput.classList.add('is-invalid');
+            document.getElementById('start_date_error').style.display = 'block';
+            isValid = false;
+        }
+        
+        // Validate end date
+        if (startDate && endDate && endDate <= startDate) {
+            endDateInput.classList.add('is-invalid');
+            document.getElementById('end_date_error').style.display = 'block';
+            isValid = false;
+        }
+        
+        return isValid;
+    }
+    
+    // Real-time validation when dates change
+    startDateInput.addEventListener('change', function() {
+        // When start date changes, update end date min attribute
+        if (this.value) {
+            endDateInput.setAttribute('min', this.value);
+        }
+        validateDates();
+    });
+    
+    endDateInput.addEventListener('change', function() {
+        validateDates();
+    });
+    
+    // Form submission validation
+    document.getElementById('tripForm').addEventListener('submit', function(e) {
+        if (!validateDates()) {
+            e.preventDefault();
+            
+            // Show alert for better user experience
+            if (startDateInput.value && startDateInput.value < today) {
+                alert('❌ Start date cannot be in the past. Please select today or a future date.');
+            } else if (endDateInput.value && endDateInput.value <= startDateInput.value) {
+                alert('❌ End date must be after start date. Please select a valid end date.');
+            }
+        }
+    });
+    
+    // Initialize end date min attribute based on start date
+    if (startDateInput.value) {
+        endDateInput.setAttribute('min', startDateInput.value);
+    } else {
+        endDateInput.setAttribute('min', today);
+    }
+});
+</script>
+
+<style>
+/* Custom styles for form validation in glass theme */
+.glass-form.is-invalid {
+    border-color: rgba(220, 53, 69, 0.8) !important;
+    background: rgba(220, 53, 69, 0.1) !important;
+}
+
+.glass-form.is-valid {
+    border-color: rgba(25, 135, 84, 0.8) !important;
+    background: rgba(25, 135, 84, 0.1) !important;
+}
+
+.invalid-feedback {
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(220, 53, 69, 0.8);
+    padding: 5px 10px;
+    border-radius: 5px;
+    margin-top: 5px;
+    backdrop-filter: blur(10px);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card-content p-4">
+                <!-- Header with Real Data Indicator -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="text-dark-glass mb-1">
+                            <i class="fas fa-utensils text-success me-2"></i>Restaurants in {{ trip_data.destination }}
+                        </h2>
+                        <p class="text-dark-glass-light mb-0">
+                            Discover local cuisine and dining options in {{ trip_data.destination }}
+                        </p>
+                    </div>
+                    {% if is_real_data %}
+                    <span class="badge bg-success fs-6">
+                        <i class="fas fa-wifi me-1"></i>Live Data
+                    </span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark fs-6">
+                        <i class="fas fa-database me-1"></i>Sample Data
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Restaurants Grid -->
+                <div class="row">
+                    {% if restaurants %}
+                        {% for restaurant in restaurants %}
+                        <div class="col-lg-6 mb-4">
+                            <div class="card h-100 border-0 shadow-sm restaurant-card">
+                                <div class="card-body">
+                                    <!-- Restaurant Header -->
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <h5 class="card-title text-dark-glass mb-0">{{ restaurant.name }}</h5>
+                                        {% if restaurant.rating %}
+                                        <div class="text-end">
+                                            <span class="badge bg-warning text-dark mb-1">
+                                                <i class="fas fa-star"></i> {{ restaurant.rating|floatformat:1 }}
+                                            </span>
+                                            {% if restaurant.total_ratings %}
+                                            <br>
+                                            <small class="text-muted">({{ restaurant.total_ratings }} reviews)</small>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <!-- Cuisine and Price -->
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <span class="badge bg-info text-dark">
+                                            <i class="fas fa-utensils me-1"></i>{{ restaurant.cuisine }}
+                                        </span>
+                                        <span class="badge bg-light text-dark border">
+                                            {{ restaurant.price_range }}
+                                        </span>
+                                    </div>
+
+                                    <!-- Address -->
+                                    <p class="card-text text-muted mb-3">
+                                        <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                                        {{ restaurant.address }}
+                                    </p>
+
+                                    <!-- Restaurant Features -->
+                                    {% if restaurant.types %}
+                                    <div class="mb-3">
+                                        <h6 class="text-dark-glass mb-2">
+                                            <i class="fas fa-tags text-primary me-2"></i>Features
+                                        </h6>
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% for type in restaurant.types|slice:":5" %}
+                                            <span class="badge bg-light text-dark border small">{{ type|title }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Footer with Actions -->
+                                <div class="card-footer bg-transparent border-0 pt-0">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            {% if restaurant.price_level %}
+                                            <small class="text-muted">Price Level: </small>
+                                            <span>
+                                                {% with stars=restaurant.price_level %}
+                                                    {% for i in "12345" %}
+                                                        {% if forloop.counter <= stars %}
+                                                        <i class="fas fa-rupee-sign text-success"></i>
+                                                        {% else %}
+                                                        <i class="fas fa-rupee-sign text-muted"></i>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                {% endwith %}
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="btn-group">
+                                            <button class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-directions me-1"></i>Directions
+                                            </button>
+                                            <button class="btn btn-outline-success btn-sm">
+                                                <i class="fas fa-phone me-1"></i>Call
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <!-- No Restaurants Found -->
+                        <div class="col-12 text-center py-5">
+                            <div class="mb-4">
+                                <i class="fas fa-utensils fa-4x text-muted mb-3"></i>
+                                <h3 class="text-dark-glass">No Restaurants Found</h3>
+                                <p class="text-dark-glass-light">
+                                    Sorry, we couldn't find any restaurants in {{ trip_data.destination }}.
+                                </p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Cuisine Categories -->
+                <div class="mt-4 pt-4 border-top">
+                    <h6 class="text-dark-glass mb-3">
+                        <i class="fas fa-filter text-primary me-2"></i>Popular Cuisines in {{ trip_data.destination }}
+                    </h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-primary">Indian</span>
+                        <span class="badge bg-success">Chinese</span>
+                        <span class="badge bg-info">Italian</span>
+                        <span class="badge bg-warning text-dark">Mexican</span>
+                        <span class="badge bg-danger">Street Food</span>
+                        <span class="badge bg-secondary">Vegetarian</span>
+                        <span class="badge bg-dark">Seafood</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.restaurant-card {
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+}
+
+.restaurant-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Restaurant card animations
+    const restaurantCards = document.querySelectorAll('.restaurant-card');
+    restaurantCards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

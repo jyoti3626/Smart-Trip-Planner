@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Trip Summary -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Trip Overview: {{ trip_data.origin }} to {{ trip_data.destination }}</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <strong>Dates:</strong><br>
+                    {{ trip_data.start_date }} to {{ trip_data.end_date }}
+                </div>
+                <div class="col-md-3">
+                    <strong>Travelers:</strong><br>
+                    {{ trip_data.travelers }} person(s)
+                </div>
+                <div class="col-md-3">
+                    <strong>Distance:</strong><br>
+                    {{ distance.distance }}
+                </div>
+                <div class="col-md-3">
+                    <strong>Duration:</strong><br>
+                    {{ distance.duration }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Weather Widget -->
+        <div class="col-md-4 mb-4">
+            <div class="card weather-card text-white">
+                <div class="card-body">
+                    <h5>Weather in {{ trip_data.destination }}</h5>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-sun fa-3x me-3"></i>
+                        <div>
+                            <h2 class="mb-0">{{ weather.temperature }}°C</h2>
+                            <p class="mb-0">{{ weather.condition }}</p>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <small>Humidity: {{ weather.humidity }}%</small><br>
+                        <small>Wind: {{ weather.wind_speed }} km/h</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-md-8 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Plan Your Trip</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'find_hotels' %}" class="btn btn-outline-primary btn-lg w-100">
+                                <i class="fas fa-hotel fa-2x mb-2"></i><br>
+                                Hotels
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'find_restaurants' %}" class="btn btn-outline-success btn-lg w-100">
+                                <i class="fas fa-utensils fa-2x mb-2"></i><br>
+                                Restaurants
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'find_transport' %}" class="btn btn-outline-info btn-lg w-100">
+                                <i class="fas fa-plane fa-2x mb-2"></i><br>
+                                Transport
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="{% url 'explore_city' %}" class="btn btn-outline-warning btn-lg w-100">
+                                <i class="fas fa-map-marked-alt fa-2x mb-2"></i><br>
+                                Explore
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- News Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Latest News from {{ trip_data.destination }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for article in news %}
+                        <div class="col-md-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ article.title }}</h6>
+                                    <p class="card-text small">{{ article.description }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.weather-card {
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+    border: none;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-hotel"></i> Hotels in {{ trip_data.destination }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">
+                        Showing hotels for your trip from {{ trip_data.origin }} to {{ trip_data.destination }} 
+                        from {{ trip_data.start_date }} to {{ trip_data.end_date }}
+                    </p>
+                    
+                    <div class="row">
+                        {% for hotel in hotels %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ hotel.name }}</h5>
+                                    <p class="card-text text-muted">
+                                        <i class="fas fa-map-marker-alt"></i> {{ hotel.address }}
+                                    </p>
+                                    <p class="card-text">{{ hotel.description }}</p>
+                                    
+                                    <div class="mb-3">
+                                        {% for amenity in hotel.amenities %}
+                                        <span class="badge bg-info me-1">{{ amenity }}</span>
+                                        {% endfor %}
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="h5 text-primary">₹{{ hotel.price }}</span>
+                                            <small class="text-muted">/night</small>
+                                        </div>
+                                        <div>
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-star"></i> {{ hotel.rating }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="btn btn-primary btn-sm save-hotel" 
+                                            data-hotel-id="{{ hotel.id }}"
+                                            data-name="{{ hotel.name }}"
+                                            data-address="{{ hotel.address }}"
+                                            data-price="{{ hotel.price }}"
+                                            data-rating="{{ hotel.rating }}">
+                                        <i class="fas fa-save"></i> Save to Trip
+                                    </button>
+                                    <button class="btn btn-outline-secondary btn-sm">
+                                        <i class="fas fa-info-circle"></i> Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Save hotel functionality
+    document.querySelectorAll('.save-hotel').forEach(button => {
+        button.addEventListener('click', function() {
+            const hotelData = {
+                hotel_id: this.dataset.hotelId,
+                name: this.dataset.name,
+                address: this.dataset.address,
+                price: this.dataset.price,
+                rating: this.dataset.rating
+            };
+            
+            fetch('/accommodations/save-hotel/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: new URLSearchParams(hotelData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert(data.message);
+                    this.innerHTML = '<i class="fas fa-check"></i> Saved';
+                    this.classList.remove('btn-primary');
+                    this.classList.add('btn-success');
+                    this.disabled = true;
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error saving hotel');
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
